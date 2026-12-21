@@ -13,7 +13,7 @@ Open http://127.0.0.1:5173/. Run `npm.cmd run build` to produce the deployable `
 
 ## Review without installing packages
 
-With Node.js installed, run `node scripts/preview-offline.mjs 4173` and open http://127.0.0.1:4173/. This renders the same site and interactions with fallback system fonts. Manufacturer photos and the optional Google Maps view still require internet access.
+With Node.js installed, run `node scripts/preview-offline.mjs 4173` and open http://127.0.0.1:4173/. This renders the same site and interactions with fallback system fonts. Product photos from Ceragem India and the wellness gallery are bundled locally. External links such as Google Maps still require internet access.
 
 ## Update business materials
 

@@ -39,20 +39,20 @@ function serialize(node) {
 
 const Site = createSite(render);
 const styles = '/src/style.css';
-const enhance = '/src/enhance.js';
-const types = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif' };
+const modules = new Set(['/src/enhance.js', '/src/globe.js', '/src/land.js']);
+const types = { '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif' };
 const app = createServer(async (request, response) => {
   try {
     const { pathname } = new URL(request.url, 'http://127.0.0.1');
     const image = pathname.startsWith('/images/') && /^\/images\/[\w.-]+$/.test(pathname);
-    if (pathname === styles || pathname === enhance || image) {
+    if (pathname === styles || modules.has(pathname) || image) {
       const file = image ? resolve(root, 'public' + pathname) : resolve(root, '.' + pathname);
       if (image && !file.startsWith(resolve(root, 'public', 'images') + sep)) {
         response.writeHead(404).end();
         return;
       }
       const bytes = await readFile(file);
-      const type = image ? types[pathname.slice(pathname.lastIndexOf('.'))] : pathname === enhance ? 'text/javascript; charset=utf-8' : 'text/css; charset=utf-8';
+      const type = image ? types[pathname.slice(pathname.lastIndexOf('.'))] : modules.has(pathname) ? 'text/javascript; charset=utf-8' : 'text/css; charset=utf-8';
       response.writeHead(200, { 'Content-Type': type ?? 'application/octet-stream' }).end(bytes);
       return;
     }

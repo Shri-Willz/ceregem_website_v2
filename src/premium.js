@@ -1,15 +1,15 @@
 import { business, photos } from './content.js';
 
 const india = 'https://ceragem.co.in';
-const asset = `${india}/assets/images`;
+// Gallery assets are bundled locally for the offline preview.
 export const catalog = {
   'v4-master': {
     summary: 'A thermal massage model with adjustable intensity and a sliding design.',
     features: ['17 massage modes', '9 intensity levels', 'Sliding design'],
     source: `${india}/products/master-v4`,
     images: [
-      [`${asset}/video-thumb/ceragem-master-v4-introduction-c-1.jpg`, 'Ceragem India’s V4 Master overview'],
-      [`${asset}/video-thumb/episode-3.png`, 'Ceragem India’s V4 Master feature illustration'],
+      [`/images/v4-overview.jpg`, 'Ceragem India’s V4 Master overview'],
+      [`/images/v4-features.webp`, 'Ceragem India’s V4 Master feature illustration'],
     ],
   },
   'v6-master': {
@@ -17,29 +17,29 @@ export const catalog = {
     features: ['22 massage modes', '3 massage speed settings', 'Weight-sensor auto-start'],
     source: `${india}/products/master-v6`,
     images: [
-      [`${asset}/master-v6-new/balck-img.png`, 'V6 Master in black'],
-      [`${asset}/master-v6-new/brown-img.png`, 'V6 Master in camel brown'],
+      [`/images/v6.webp`, 'V6 Master in black'],
+      [`/images/v6-brown.png`, 'V6 Master in camel brown'],
     ],
   },
   'ceramix-s1-mat': {
     summary: 'A portable thermal mat with suede fabric and padding.',
     features: ['Portable design', 'Suede fabric and padding'],
     source: `${india}/products/thermal-mat`,
-    images: [[`${asset}/thermal-mat/Ceramix-S1.webp`, 'Ceramix S1 thermal mat']],
+    images: [[`/images/mat.webp`, 'Ceramix S1 thermal mat']],
   },
   'cushion-c1': {
     summary: 'A thermal seat cushion with an adjustable remote control.',
     features: ['Remote control', 'Suede fabric'],
     source: `${india}/products/cushion`,
-    images: [[`${asset}/cushion/Ceraball-C1-Temperature-.png`, 'Ceraball C1 thermal cushion']],
+    images: [[`/images/cushion.webp`, 'Ceraball C1 thermal cushion']],
   },
 };
 
 const maps = 'https://www.google.com/maps';
-const area = encodeURIComponent(business.location);
+
 const mapSearch = `${maps}/search/?api=1&query=${encodeURIComponent(`${business.brand}, ${business.location}`)}`;
 const studio = '/images/wellness-studio.jpg';
-const spa = 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1000&q=82';
+const spa = '/images/wellness-space.jpg';
 const labelledSpaces = [
   [photos.centre.src, photos.centre.alt],
   [photos.interior.src, photos.interior.alt],
@@ -51,10 +51,11 @@ const postureSource = 'https://medlineplus.gov/guidetogoodposture.html';
 export const whatsapp = business.whatsapp ? `https://wa.me/${business.whatsapp}` : '';
 
 const questions = [
-  ['How can I book a visit?', `Call ${business.phones[0].label} or ${business.phones[1].label} to arrange your visit and check availability.`],
-  ['Which Ceragem products can I ask about?', 'Ask about the V4 Master, V6 Master, Ceramix S1 Mat and Cushion C1. The centre can confirm current availability.'],
-  ['Where is the centre?', `We are in ${business.location}. Contact the team for the exact directions before travelling.`],
-  ['How do I choose between the V4 and V6?', 'Start with the comparison above to see manufacturer-listed features. Contact the centre to discuss the models in more detail.'],
+  ['Is the trial free, and how long does it last?', 'Yes. Ambattur Ceragem offers a free thermal acupressure trial for at least three months.'],
+  ['How does the massage bed work?', 'Electricity powers the heating elements and massage rollers. You feel warmth and pressure as the rollers move along your back.'],
+  ['Are there any side effects?', 'Heat and pressure can cause discomfort. Prolonged heat can cause burns, even at lower temperatures. Stop the session and tell the team if you feel pain, burning or excessive heat.'],
+  ['Is there an age limit for a session?', 'Suitability depends on your health and the model’s size limits. Ceragem recommends a height of 120–186.4 cm for the V4 and advises children and older adults to consult a doctor before use.', true],
+  ['How do I book a visit?', `Call ${business.phones[0].label} or ${business.phones[1].label} to arrange a visit to our centre in ${business.location} and ask for directions.`],
 ];
 
 export function premiumComponents(h, { action, kicker, phoneLinks }) {
@@ -70,23 +71,9 @@ export function premiumComponents(h, { action, kicker, phoneLinks }) {
         h('span', { className: 'media-fallback' }, alt))));
   }
 
-  function HeroArt() {
-    return h('div', { className: 'hero-art' },
-      h('img', { src: photos.hero.src || studio, alt: photos.hero.src ? photos.hero.alt : 'Sunlit, neutral wellness-inspired interior',
-        decoding: 'async', fetchPriority: 'high', 'data-media': '' }),
-      !photos.hero.src && h('span', { className: 'image-credit' }, 'Illustrative wellness imagery'));
-  }
-
-  function Trust() {
-    return h('div', { className: 'trust-strip shell', 'aria-label': 'About the centre' },
-      h('div', null, h('strong', null, '2007'), h('span', null, 'Established')),
-      h('div', null, h('strong', null, business.location), h('span', null, 'Our location')),
-      h('div', null, h('strong', null, 'Visit and explore'), h('span', null, 'Ceragem product information')));
-  }
-
   function Timeline() {
     return h('ol', { className: 'timeline', 'aria-label': 'Centre timeline' },
-      h('li', null, h('strong', null, '2007'), h('p', null, `${business.founder} establishes ${business.name}.`)),
+      h('li', null, h('strong', null, business.established), h('p', null, `${business.founder} establishes ${business.name}.`)),
       h('li', null, h('strong', null, 'Today'), h('p', null, `The centre welcomes visitors and shares information on the Ceragem range in ${business.location}.`)));
   }
 
@@ -138,23 +125,74 @@ export function premiumComponents(h, { action, kicker, phoneLinks }) {
   }
 
   function Reviews() {
-    if (!business.reviews?.length) return null;
-    return h('section', { className: 'shell section testimonials', 'data-reveal': '', 'aria-roledescription': 'carousel', 'aria-label': 'Testimonials' },
-      heading('Customer experiences', 'What Visitors Say'),
-      h('div', { className: 'reviews-track', tabIndex: 0 }, business.reviews.map(({ name, text, image }, index) =>
-        h('figure', { key: `${name}-${index}` },
-          image && h('img', { src: image, alt: '', loading: 'lazy', 'data-media': '' }),
-          h('blockquote', null, text), h('figcaption', null, name)))),
-      business.reviews.length > 1 && h('div', { className: 'review-controls' },
-        h('button', { type: 'button', 'data-review': '-1' }, 'Previous review'),
-        h('button', { type: 'button', 'data-review': '1' }, 'Next review')));
+    // Preview examples never appear on the deployed site or alongside genuine feedback.
+    const sample = !business.reviews.length && (import.meta.env?.DEV ||
+      (typeof document !== 'undefined' && document.documentElement.hasAttribute('data-standalone')));
+    const reviews = sample ? [
+      { name: 'First visit', text: 'The team walked me through the massage settings and gave me time to ask questions.' },
+      { name: 'Product guidance', text: 'Trying both models helped me understand how the controls and massage modes differ.' },
+      { name: 'At the centre', text: 'I appreciated the quiet space and the way the team explained each step in Tamil.' },
+    ] : business.reviews;
+    return h('section', { id: 'testimonials', className: 'shell testimonials', 'aria-label': 'Testimonials',
+      'aria-roledescription': reviews.length > 1 ? 'carousel' : undefined },
+      h('div', { className: 'section-heading' }, kicker('Testimonials'),
+        h('h2', null, 'Stories from ', h('em', null, 'Our Visitors')),
+        h('a', { className: 'text-link', href: 'mailto:' + business.email + '?subject=My%20visit%20to%20Ambattur%20Ceragem' }, 'Share your experience →')),
+      !reviews.length ? h('div', { className: 'feedback-card' },
+        h('p', null, 'What stood out during your visit to Ambattur Ceragem? We’d love to hear from you.')) :
+      h('div', { className: 'reviews-track', tabIndex: 0, 'aria-label': 'Visitor stories' },
+        reviews.map(({ name, text, image, location }, index) =>
+          h('figure', { key: index, 'aria-label': (index + 1) + ' of ' + reviews.length },
+            h('blockquote', null, text),
+            h('figcaption', null,
+              image ? h('img', { src: image, alt: '', loading: 'lazy' }) :
+                h('span', { className: 'review-avatar', 'aria-hidden': true },
+                  sample ? String(index + 1).padStart(2, '0') : name.charAt(0)),
+              h('div', null, sample && h('small', null, 'Sample review'), name,
+                location && h('small', null, location)))))));
   }
 
   function FAQ() {
     return h('section', { id: 'faq', className: 'shell section faq', 'data-reveal': '' },
       heading('Before you visit', 'Frequently Asked Questions'),
-      h('div', null, questions.map(([question, answer]) => h('details', { key: question, name: 'visit-faq' },
-        h('summary', null, question), h('p', null, answer)))));
+      h('div', null, questions.map(([question, answer, showSources]) => h('details', { key: question, name: 'visit-faq' },
+        h('summary', null, question), h('p', null, answer),
+        showSources && h('p', { className: 'source-links' },
+          sourceLink(catalog['v4-master'].source, 'Ceragem V4 guidance'),
+          sourceLink(catalog['v6-master'].source, 'Ceragem V6 details'))))));
+  }
+
+  function VisitGlobe() {
+    return h('section', { className: 'shell visit-globe', id: 'book', 'aria-labelledby': 'visit-title' },
+      h('div', { className: 'visit-copy' }, kicker('Visit us'),
+        h('h2', { id: 'visit-title' }, 'Meet us in ', h('em', null, 'Ambattur')),
+        h('p', { className: 'centre-name' }, business.name),
+        h('p', null, 'Ambattur, Chennai, Tamil Nadu, India'),
+        h('p', { className: 'visit-note' }, 'Call ahead to arrange a visit and confirm the exact address with our team.'),
+        h('div', { className: 'actions' },
+          button(business.phones[0].href, 'Call to Book'),
+          action('Open Google Maps', mapSearch, 'button button-outline'),
+          whatsapp && button(whatsapp, 'WhatsApp'))),
+      h(LocationGlobe));
+  }
+
+  function LocationGlobe() {
+    return h('a', { className: 'globe-link', href: mapSearch, 'aria-label': 'Find Ambattur Ceragem on Google Maps' },
+      h('img', { src: '/images/ambattur-globe.svg', alt: '', width: 490, height: 390 }),
+      h('canvas', { width: 980, height: 780, 'aria-hidden': true }),
+      h('svg', { className: 'globe-marker', viewBox: '0 0 490 390', 'aria-hidden': true },
+        h('path', { d: 'M212 200l57 35h55', fill: 'none', stroke: '#761721', strokeWidth: 1.8 }),
+        h('circle', { cx: 212, cy: 200, r: 10, fill: '#f8af45', stroke: 'white', strokeWidth: 3 }),
+        h('path', { d: 'M212 200C207 192 194 178 194 169a18 18 0 1 1 36 0c0 9-13 23-18 31Z',
+          fill: '#941522', stroke: 'white', strokeWidth: 2.5 }),
+        h('circle', { cx: 212, cy: 169, r: 6, fill: 'white' })),
+      h('span', { className: 'globe-label' }, 'Ambattur', h('small', null, 'Chennai, India')),
+      h('span', { className: 'centre-closeup' },
+        h('span', { className: 'centre-caption' },
+          h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true },
+            h('path', { fill: 'currentColor', d: 'M12 23S3 13 3 9a9 9 0 0 1 18 0c0 4-9 14-9 14Z' }),
+            h('circle', { cx: 12, cy: 9, r: 3.3, fill: 'white' })),
+          h('span', null, business.brand, h('small', null, 'View on Google Maps →')))));
   }
 
   function VisitCard() {
@@ -163,29 +201,8 @@ export function premiumComponents(h, { action, kicker, phoneLinks }) {
         h('div', { className: 'booking-phones' }, phoneLinks()),
         h('a', { href: `mailto:${business.email}`, className: 'text-link booking-email' }, business.email),
         h('div', { className: 'actions' }, button(business.phones[0].href, 'Call to Book'), whatsapp && button(whatsapp, 'WhatsApp'))),
-      h('div', { className: 'map-card' },
-        h('details', null, h('summary', null, 'Show Ambattur area map'),
-          h('div', { 'data-map': `https://maps.google.com/maps?q=${area}&output=embed` })),
-        h('p', null, 'Contact the centre for the exact address.'),
-        sourceLink(mapSearch, 'Find Ambattur Ceragem on Google Maps')));
+      h(LocationGlobe));
   }
 
-  function PhoneIcon() {
-    return h('svg', { width: '22', height: '22', viewBox: '0 0 24 24', fill: 'none',
-      'aria-hidden': 'true', focusable: 'false' },
-      h('path', { d: 'M8 3h2l1.2 5-2.4 1.4a13 13 0 0 0 5.8 5.8l1.4-2.4L21 14v2a4 4 0 0 1-4.4 4 16 16 0 0 1-12.6-12.6A4 4 0 0 1 8 3Z',
-        stroke: 'currentColor', strokeWidth: '1.7', strokeLinejoin: 'round' }));
-  }
-
-  function Utilities() {
-    return h('div', { className: 'floating-tools' },
-      h('a', { className: 'button button-outline back-to-top', href: '#top', 'aria-label': 'Back to top' }, '↑'),
-      h('a', {
-        className: whatsapp ? 'button floating-contact' : 'button floating-contact phone-trigger',
-        href: whatsapp || business.phones[0].href,
-        'aria-label': whatsapp ? undefined : 'Call the Centre',
-      }, whatsapp ? 'WhatsApp' : h(PhoneIcon)));
-  }
-
-  return { Gallery, HeroArt, Trust, Timeline, Compare, Experience, Awareness, Reviews, FAQ, VisitCard, Utilities };
+  return { Gallery, Timeline, Compare, Experience, Awareness, Reviews, FAQ, VisitCard, VisitGlobe };
 }
