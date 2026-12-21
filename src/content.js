@@ -2,7 +2,7 @@ export const business = {
   brand: 'Ambattur Ceragem',
   name: 'Kancheepuram Cure & Relief Centre',
   founder: 'Seethashanmugam',
-  established: '2007',
+  established: '2008',
   location: 'Ambattur, Chennai',
   email: 'ambattur.ceragem2014@gmail.com',
   whatsapp: '',

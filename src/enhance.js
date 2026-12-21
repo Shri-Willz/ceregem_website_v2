@@ -1,7 +1,28 @@
+import { animateGlobe } from './globe.js';
+
 export function enhanceSite() {
   const cleanup = new AbortController();
   const { signal } = cleanup;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const carousel = document.querySelector('.testimonials');
+  if (carousel) setupReviews(carousel, reduceMotion, signal);
+  const copyEmail = document.querySelector('[data-copy-email]');
+  copyEmail?.addEventListener('click', async () => {
+    const panel = copyEmail.closest('.email-panel');
+    const address = panel.querySelector('.email-address');
+    const status = panel.querySelector('[role="status"]');
+    try {
+      await navigator.clipboard.writeText(address.textContent);
+      status.textContent = 'Email address copied.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(address);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = 'Address selected. Use your device’s Copy command.';
+    }
+  }, { signal });
   const header = document.querySelector('header');
   const highlightProduct = () => {
     const section = document.getElementById(window.location.hash.slice(1));
@@ -12,7 +33,6 @@ export function enhanceSite() {
   window.addEventListener('hashchange', highlightProduct, { signal });
   const visualState = () => {
     header?.classList.toggle('is-scrolled', scrollY > 12);
-    document.documentElement.classList.toggle('show-top', scrollY > 360);
   };
   window.addEventListener('scroll', visualState, { passive: true, signal });
   visualState();
@@ -37,17 +57,8 @@ export function enhanceSite() {
     if (image.complete) mark();
   }
 
-  for (const map of document.querySelectorAll('[data-map]')) {
-    const disclosure = map.closest('details');
-    disclosure.addEventListener('toggle', () => {
-      if (!disclosure.open || map.firstChild) return;
-      const frame = document.createElement('iframe');
-      frame.title = 'Google Maps, Ambattur area';
-      frame.referrerPolicy = 'no-referrer-when-downgrade';
-      frame.src = map.dataset.map;
-      map.append(frame);
-    }, { signal });
-  }
+  const globe = document.querySelector('.globe-link');
+  if (globe) animateGlobe(globe, reduceMotion, signal);
 
   const dialog = document.createElement('dialog');
   dialog.className = 'image-dialog';
@@ -83,6 +94,7 @@ export function enhanceSite() {
   }, { signal });
   document.addEventListener('click', (event) => {
     const target = event.target;
+    target.closest?.('.mobile-menu a')?.closest('details')?.removeAttribute('open');
     if (!(target instanceof Element)) return;
     const photo = target.closest('[data-photo]');
     if (photo && typeof dialog.showModal === 'function' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
@@ -97,11 +109,6 @@ export function enhanceSite() {
     if (target === dialog || target.closest('[data-close]')) dialog.close();
     const step = target.closest('[data-step]');
     if (step) showPhoto(active + Number(step.dataset.step));
-    const review = target.closest('[data-review]');
-    if (review) {
-      const track = review.closest('.testimonials').querySelector('.reviews-track');
-      track.scrollBy({ left: Number(review.dataset.review) * track.clientWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-    }
   }, { signal });
 
   return () => {
@@ -109,4 +116,42 @@ export function enhanceSite() {
     observer?.disconnect();
     dialog.remove();
   };
+}
+
+function setupReviews(section, reduceMotion, signal) {
+  const track = section.querySelector('.reviews-track');
+  if (!track || track.children.length < 2) return;
+  let hovering = false;
+  let touching = false;
+  let timer;
+
+  function advance() {
+    const count = track.children.length;
+    const current = Math.round(track.scrollLeft / track.clientWidth);
+    const next = (current + 1) % count;
+    track.scrollTo({ left: next * track.clientWidth, behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!reduceMotion.matches && !document.hidden && !hovering && !touching && document.activeElement !== track) {
+      timer = setTimeout(advance, 5000);
+    }
+  }
+
+  track.addEventListener('pointerenter', event => {
+    hovering = event.pointerType === 'mouse';
+    schedule();
+  }, { signal });
+  track.addEventListener('pointerleave', () => { hovering = false; schedule(); }, { signal });
+  track.addEventListener('touchstart', () => { touching = true; schedule(); }, { signal, passive: true });
+  for (const event of ['touchend', 'touchcancel', 'blur']) {
+    track.addEventListener(event, () => { touching = false; schedule(); }, { signal });
+  }
+  track.addEventListener('focus', schedule, { signal });
+  track.addEventListener('scroll', schedule, { signal });
+  document.addEventListener('visibilitychange', schedule, { signal });
+  reduceMotion.addEventListener('change', schedule, { signal });
+  signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+  schedule();
 }
