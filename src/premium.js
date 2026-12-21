@@ -125,9 +125,7 @@ export function premiumComponents(h, { action, kicker, phoneLinks }) {
   }
 
   function Reviews() {
-    // Preview examples never appear on the deployed site or alongside genuine feedback.
-    const sample = !business.reviews.length && (import.meta.env?.DEV ||
-      (typeof document !== 'undefined' && document.documentElement.hasAttribute('data-standalone')));
+    const sample = business.reviews.length === 0;
     const reviews = sample ? [
       { name: 'First visit', text: 'The team walked me through the massage settings and gave me time to ask questions.' },
       { name: 'Product guidance', text: 'Trying both models helped me understand how the controls and massage modes differ.' },
@@ -136,11 +134,10 @@ export function premiumComponents(h, { action, kicker, phoneLinks }) {
     return h('section', { id: 'testimonials', className: 'shell testimonials', 'aria-label': 'Testimonials',
       'aria-roledescription': reviews.length > 1 ? 'carousel' : undefined },
       h('div', { className: 'section-heading' }, kicker('Testimonials'),
-        h('h2', null, 'Stories from ', h('em', null, 'Our Visitors')),
+        sample ? h('h2', null, 'Sample ', h('em', null, 'Testimonials')) :
+          h('h2', null, 'Stories from ', h('em', null, 'Our Visitors')),
         h('a', { className: 'text-link', href: 'mailto:' + business.email + '?subject=My%20visit%20to%20Ambattur%20Ceragem' }, 'Share your experience →')),
-      !reviews.length ? h('div', { className: 'feedback-card' },
-        h('p', null, 'What stood out during your visit to Ambattur Ceragem? We’d love to hear from you.')) :
-      h('div', { className: 'reviews-track', tabIndex: 0, 'aria-label': 'Visitor stories' },
+      h('div', { className: 'reviews-track', tabIndex: 0, 'aria-label': sample ? 'Sample testimonials' : 'Visitor stories' },
         reviews.map(({ name, text, image, location }, index) =>
           h('figure', { key: index, 'aria-label': (index + 1) + ' of ' + reviews.length },
             h('blockquote', null, text),
