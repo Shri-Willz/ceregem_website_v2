@@ -18,6 +18,6 @@ With Node.js installed, run `node scripts/preview-offline.mjs 4173` and open htt
 ## Update business materials
 
 - Add approved photos to `public/images`. In `src/content.js`, set `photos.hero.src`, `photos.founder.src`, `photos.centre.src` and `photos.interior.src` to the corresponding `/images/...` paths. Use `business.centrePhotos` for additional `[imagePath, altText]` entries.
-- Add genuine, approved testimonials as `{ name, text, image }` entries in `business.reviews`. The image is optional. The carousel appears when entries are supplied.
+- Add genuine, approved testimonials as `{ name, text, image }` entries in `business.reviews`. The image is optional. When the list is empty, the homepage displays clearly labeled sample testimonials in all builds. Adding the first approved review replaces all samples.
 - Once a WhatsApp business number is confirmed, set `business.whatsapp` to its international digits without punctuation. Add official social profiles as `{ label, href }` entries in `business.socialLinks`.
 - Product imagery and comparison features are sourced from Ceragem India. The comparison links to the relevant manufacturer pages. A centre photo can replace illustrative wellness imagery. The map shows the Ambattur area and links to a business search.
